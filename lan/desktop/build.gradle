@@ -1,0 +1,8 @@
+plugins(
+{
+    id 'application'
+})
+sourceSets.main.java.srcDir '../host'
+sourceSets.main.resources.srcDir '../assets'
+application.mainClass = 'game.bomberman.lan.Desktop'
+apply from: '../host-dependencies.gradle'

@@ -1,0 +1,74 @@
+plugins(
+{
+    id 'com.android.application' version '8.11.1'
+})
+android(
+{
+    namespace 'game.bomberman.lan'
+    compileSdk 36
+    defaultConfig(
+    {
+        applicationId 'game.bomberman.lan'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    })
+    sourceSets.main.java.srcDir '../host'
+    sourceSets.main.assets.srcDir '../assets'
+})
+apply from: '../host-dependencies.gradle'
+
+def gameStyles = file('../assets/web/style.css')
+def fontResources = layout.buildDirectory.dir('generated/res/gameFont')
+def unpackGameFont = tasks.register('unpackGameFont',
+{
+    inputs.file(gameStyles)
+    outputs.dir(fontResources)
+    doLast(
+    {
+        def data = gameStyles.getText('UTF-8') =~ /data:font\/ttf;base64,([a-zA-Z0-9+\/=]+)/
+        if (!data.find())
+        {
+            throw new GradleException('Game stylesheet is missing its embedded font')
+        }
+        def font = fontResources.get().file('font/game.ttf').asFile
+        font.parentFile.mkdirs()
+        font.bytes = data.group(1).decodeBase64()
+    })
+})
+android.sourceSets.main.res.srcDir(fontResources)
+tasks.named('preBuild').configure(
+{
+    dependsOn unpackGameFont
+})
+
+configurations.create('ruleCompiler')
+dependencies(
+{
+    ruleCompiler 'org.mozilla:rhino:1.7.15'
+})
+def ruleClasses = layout.buildDirectory.dir('generated/arenaRules')
+def ruleSources = files('../assets/arena.js', '../assets/room.js')
+def compileRules = tasks.register('compileArenaRules', JavaExec,
+{
+    inputs.files(ruleSources)
+    outputs.dir(ruleClasses)
+    classpath = configurations.ruleCompiler
+    mainClass = 'org.mozilla.javascript.tools.jsc.Main'
+    maxHeapSize = '192m'
+    args '-version', '200', '-opt', '1', '-nosource', '-package', 'game.bomberman.lan.rules',
+        '-d', ruleClasses.get().asFile.absolutePath
+    args file('../assets/arena.js').absolutePath, file('../assets/room.js').absolutePath
+})
+def compiledRules = tasks.register('bundleArenaRules', Jar,
+{
+    dependsOn compileRules
+    from ruleClasses
+    archiveFileName = 'arena-rules.jar'
+    destinationDirectory = layout.buildDirectory.dir('generated/arenaLibrary')
+})
+dependencies(
+{
+    implementation files(compiledRules)
+})

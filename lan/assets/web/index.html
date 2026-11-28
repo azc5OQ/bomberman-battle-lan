@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#006100">
+    <link rel="icon" href="icon.png">
+    <link rel="preload" as="fetch" href="round-start.wav?audio=1" crossorigin>
+    <link rel="preload" as="fetch" href="blast.wav?audio=1" crossorigin>
+    <link rel="preload" as="fetch" href="pickup.wav?audio=1" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <title>Bomberman Battle Room</title>
+</head>
+<body>
+<header class="mast"><div class="wordmark"><canvas id="mastBomber" width="24" height="26" aria-hidden="true"></canvas>Bomberman</div><span id="connection">Local multiplayer</span></header>
+<section class="cabinet join-screen" id="welcome">
+    <div class="join-portrait"><h1>Battle<br>room</h1><canvas id="greeter" width="96" height="104" aria-hidden="true"></canvas></div>
+    <div class="join-form">
+        <form id="joinForm">
+            <label for="playerName">Player name</label>
+            <input id="playerName" name="name" maxlength="24" required autocomplete="nickname" placeholder="Your name">
+            <button id="join" class="gold" disabled>Join</button>
+        </form>
+        <p id="loadStatus" role="status">Loading artwork...</p>
+    </div>
+</section>
+<section class="cabinet game-select" id="gameSelect" hidden aria-labelledby="selectTitle">
+    <div class="screen-title"><h1 id="selectTitle" tabindex="-1">Game select</h1><span id="roomPhase"></span></div>
+    <div class="menu-frame"><div id="gameChoices" aria-label="Match options"></div></div>
+    <footer class="deck">
+        <p id="selectionStatus" role="status"></p>
+        <div class="deck-actions">
+            <button id="selectSetup" class="secondary" hidden>End round and open setup</button>
+            <button id="selectionAction" class="gold">Open setup</button>
+        </div>
+    </footer>
+</section>
+<section class="cabinet" id="setup" hidden aria-label="Match setup">
+    <div class="screen-title"><h1 id="screenTitle" tabindex="-1">Players</h1></div>
+    <div class="menu-frame"><div id="setupBody"></div></div>
+    <footer class="deck">
+        <div class="deck-status"><span id="setupStep"></span><span id="notice" role="status"></span></div>
+        <div class="deck-actions"><button id="gameChoicesButton" class="secondary">Game select</button><button id="prev" class="secondary">Back</button><button id="next" class="gold">Continue</button><button id="round" class="gold" hidden>Start match</button></div>
+    </footer>
+</section>
+<main id="battle" hidden aria-label="Live match">
+    <div id="stage">
+        <div id="playfield">
+            <header id="matchbar" aria-label="Match scoreboard">
+                <div class="hud-status"><div class="hud-clock" title="Time played this round"><canvas id="stopwatch" width="14" height="18" aria-hidden="true"></canvas><span id="hudTime" aria-label="Elapsed round time"></span></div>
+                    <div class="hud-protection hud-range" title="Flame range in tiles" hidden><canvas id="rangeIcon" width="16" height="16" aria-hidden="true"></canvas><span id="hudRange" aria-label="Flame range in tiles"></span></div>
+                    <div class="hud-protection" title="Force field remaining (seconds)" aria-label="Force field seconds remaining" hidden><canvas id="fieldIcon" width="16" height="16" aria-hidden="true"></canvas><span id="fieldTime"></span></div>
+                    <div class="hud-protection" title="Flame vest remaining (seconds)" aria-label="Flame vest seconds remaining" hidden><canvas id="vestIcon" width="16" height="16" aria-hidden="true"></canvas><span id="vestTime"></span></div>
+                    <div class="hud-protection" title="Skull curse" hidden><canvas id="skullIcon" width="16" height="16" aria-hidden="true"></canvas><span id="skullTime" aria-label="Curse seconds remaining"></span></div>
+                    <div class="hud-protection" title="Hearts remaining" hidden><canvas id="heartIcon" width="16" height="16" aria-hidden="true"></canvas><span id="heartCount" aria-label="Hearts remaining"></span></div>
+                    <div class="hud-protection" title="Cloak seconds remaining" hidden><canvas id="cloakIcon" width="16" height="16" aria-hidden="true"></canvas><span id="cloakTime" aria-label="Cloak seconds remaining"></span></div>
+                </div>
+                <ol id="hudRoster" aria-label="Bombers and trophy totals"></ol>
+                <div class="hud-actions"><button id="hudPage" title="Next scoreboard page" hidden></button><button id="openMenu" aria-label="Match menu" title="Match menu"></button></div>
+            </header>
+            <span id="hudNotice" role="status"></span>
+            <canvas id="arena" width="304" height="304" aria-label="Bomberman arena"></canvas>
+        </div>
+    </div>
+    <div id="touch">
+        <div id="stickZone" role="group" aria-label="Movement joystick">
+            <div id="stick" aria-hidden="true"><span id="thumb"></span></div>
+        </div>
+        <div class="bomb-actions">
+            <button id="detonate" aria-label="Detonate your bombs" title="Detonate your bombs (X or Enter)" aria-keyshortcuts="X Enter" hidden><canvas id="detonatorIcon" width="16" height="16" aria-hidden="true"></canvas><span>Detonate</span><kbd>X or Enter</kbd></button>
+            <button id="drop" aria-label="Drop bomb"><span class="bomb-art"></span></button>
+        </div>
+    </div>
+    <div id="roundCard" class="round-cover" hidden>
+        <div class="round-lettering" role="status">
+            <h1 id="roundHeading"></h1>
+            <canvas id="endLetters" aria-hidden="true" width="156" height="27" hidden></canvas>
+            <div id="roundDetail"></div>
+            <p id="setupTimer"></p>
+        </div>
+    </div>
+    <div id="spawnMarker" role="img" aria-label="Your starting position" hidden><span>YOU</span></div>
+    <section id="championship" hidden aria-labelledby="championTitle">
+        <div class="ceremony-content">
+            <h1 id="championTitle"></h1>
+            <canvas id="championStage" width="304" height="122" role="img" aria-label="Match participants"></canvas>
+            <p id="championNames"></p>
+            <p id="championClock"></p>
+        </div>
+    </section>
+</main>
+<dialog id="matchMenu"><h2>Match menu</h2><p id="matchSummary"></p><p class="key-guide"><kbd>Space</kbd> Plant bomb. <kbd>X</kbd> or <kbd>Enter</kbd> Use detonator</p><button id="sound"></button><button id="matchSelect">Game select</button><button id="leaveRound">Return to setup</button><button class="gold" id="resume">Back to arena</button></dialog>
+<script src="render.js" defer></script>
+<script src="client.js" defer></script>
+</body>
+</html>

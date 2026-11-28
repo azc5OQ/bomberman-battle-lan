@@ -1,0 +1,40 @@
+# Build outputs and local toolchains
+.gradle/
+build/
+node_modules/
+*.apk
+*.aab
+*.apks
+*.dex
+*.class
+/outputs/
+/toolchain/
+/android-sdk/
+/androidsdk/
+/Bomberman-LAN-source.zip
+
+# Signing keys and local configuration
+local.properties
+keystore.properties
+signing.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.ssh/
+
+# Editor files, caches and logs
+.idea/
+.vscode/
+*.iml
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
