@@ -8,7 +8,7 @@ A local multiplayer Bomberman game with the pixel graphics of **Dyna Blaster for
 
 | Host device | Start the room |
 | --- | --- |
-| Android | [Build the APK](lan/README.md#build-the-apk), install `android.apk`, then open **Bomberman LAN** and tap **Copy join link**. |
+| Android | [Build the APK](lan/README.md#build-the-apk), install `bomberman-server.apk`, then open **Bomberman LAN** and tap **Copy join link**. |
 | Windows | Double-click `host.bat`. |
 | macOS | Double-click `host.command`. |
 | Linux | Run `bash host.sh` in the project folder. |
@@ -84,7 +84,7 @@ The host serves the game over HTTP. Each browser opens a WebSocket connection to
 
 ### Team mode
 
-Teammates share a suit color and trophies. Names appear above visible bombers. A small gold arrow marks yours.
+Teammates share a suit color and trophies. Friendly fire is always on. Your bomb can eliminate you, your teammates, and your opponents. Names appear above visible bombers. A small gold arrow marks yours.
 
 ![Two pink bombers against two cyan bombers.](docs/images/team-round.png)
 

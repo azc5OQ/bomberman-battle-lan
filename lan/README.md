@@ -2,7 +2,7 @@
 
 See the [main README](../README.md) for a quick start, controls, and screenshots.
 
-Install `android.apk` on the Android phone that will host the match. Open **Bomberman LAN** and tap **Copy join link**. Friends on the same Wi-Fi or phone hotspot can open the full link in their browsers. Share the link exactly as shown. It includes `http://` and shows the port number whenever the room uses a port other than 80. **Play on this phone** opens the same join screen. While a browser is connected, the host keeps the phone's CPU awake so you can turn off its screen. The last browser disconnecting or **Stop hosting** releases the wake lock.
+Install `bomberman-server.apk` on the Android phone that will host the match. Open **Bomberman LAN** and tap **Copy join link**. Friends on the same Wi-Fi or phone hotspot can open the full link in their browsers. Share the link exactly as shown. It includes `http://` and shows the port number whenever the room uses a port other than 80. **Play on this phone** opens the same join screen. While a browser is connected, the host keeps the phone's CPU awake so you can turn off its screen. The last browser disconnecting or **Stop hosting** releases the wake lock.
 
 To host on a computer, start `host.bat` on Windows or `./host.sh` on Linux or macOS from the project root. macOS also has a double-clickable `host.command`. Share the complete **Join on Wi-Fi** link with friends. The launcher prints a **Play on this computer** link for the host and a local **Host controls** link. Keep the launcher window open during the match.
 
@@ -42,13 +42,15 @@ The original DOS game stores its FM music in `MUSIC.DAT`. The PC tracks and jing
 
 ## Build the APK
 
-Start the script in the project root for your computer. The first build downloads missing tools and may ask you to accept Google's SDK license. Later builds reuse the toolchain. The finished debug-signed file is **android.apk** beside the scripts. The APK runs on Android 8.0 or newer.
+Start the script in the project root for your computer. The first build downloads missing tools and may ask you to accept Google's SDK license. Later builds reuse the toolchain. The finished debug-signed file is **bomberman-server.apk** beside the scripts. The APK runs on Android 8.0 or newer.
 
 | Build computer | Launcher |
 | --- | --- |
-| Windows x64 | `build-windows.bat` or `build.bat` |
-| Linux x86-64 | `./build-linux.sh` or `bash build.sh` |
-| Intel or Apple Silicon Mac | `./build-mac.sh` or double-click `build-mac.command` |
+| Windows x64 | Double-click `build-android-apk-on-windows.bat`. |
+| Linux x86-64 | Run `./build-android-apk-on-linux.sh`. |
+| Intel or Apple Silicon Mac | Double-click `build-android-apk-on-mac.command` or run `./build-android-apk-on-mac.sh`. |
+
+The short launchers `build.bat` (Windows) and `build.sh` (Linux or macOS) also build the Android APK.
 
 The launchers reuse a compatible JDK and Android SDK when configured. Otherwise they fetch a checksum-verified Temurin JDK and Android command-line tools, then install Android platform 36, build tools 35.0.0, and platform tools. The included Gradle wrapper downloads Gradle 8.13. Set `BOMBERMAN_TOOLS` to put the downloaded tools on a different drive.
 

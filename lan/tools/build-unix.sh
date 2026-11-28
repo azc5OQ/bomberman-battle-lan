@@ -139,5 +139,5 @@ then
 fi
 cd "$project"
 bash ./gradlew :app:assembleDebug --console=plain
-cp app/build/outputs/apk/debug/app-debug.apk "$root/android.apk"
-echo "Built $root/android.apk"
+cp app/build/outputs/apk/debug/app-debug.apk "$root/bomberman-server.apk"
+echo "Built $root/bomberman-server.apk"

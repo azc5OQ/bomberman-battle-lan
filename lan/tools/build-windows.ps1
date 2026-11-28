@@ -118,8 +118,8 @@ try
     {
         throw 'Android build failed.'
     }
-    Copy-Item -LiteralPath 'app\build\outputs\apk\debug\app-debug.apk' -Destination "$projectRoot\android.apk" -Force
-    Write-Host "Built $projectRoot\android.apk"
+    Copy-Item -LiteralPath 'app\build\outputs\apk\debug\app-debug.apk' -Destination "$projectRoot\bomberman-server.apk" -Force
+    Write-Host "Built $projectRoot\bomberman-server.apk"
 }
 finally
 {

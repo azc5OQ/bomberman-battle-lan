@@ -5,7 +5,7 @@ Only the host phone needs the APK. Everyone else plays in a browser, including f
 ## Open the room
 
 1. Connect the host phone to Wi-Fi, or turn on its hotspot and have the other players connect to it.
-2. Open `android.apk` on the host phone and tap **Install**. If Android asks for permission, allow the app you used to open the file to install it.
+2. Open `bomberman-server.apk` on the host phone and tap **Install**. If Android asks for permission, allow the app you used to open the file to install it.
 3. Open **Bomberman LAN**. The room starts automatically. When **Join over Wi-Fi** shows an address, tap **Copy join link** and share it with the players.
 4. To play and choose the settings yourself, tap **Play on this phone** and join before anyone else. The first browser to join gets the match controls.
 
