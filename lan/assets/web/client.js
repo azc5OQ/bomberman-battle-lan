@@ -2634,7 +2634,6 @@ function overlay(next)
 
 let hudKey = "";
 let hudPage = 0;
-let hudSeat;
 let hudPages = 1;
 const hudPageSize = 16;
 byId("hudPage").onclick = () =>
@@ -2764,21 +2763,15 @@ function updateHud(next)
     }
     else
     {
-        rosterRows = next.players;
+        rosterRows = next.players.map(p => [p[0], p[14], p[5], p[16] || 0]);
     }
     const seatKey = (teamPlay ? "t" : "p") + ownSlot;
-    if (seatKey !== hudSeat)
-    {
-        hudSeat = seatKey;
-        const ownIndex = rosterRows.findIndex(row => row[0] === ownSlot);
-        hudPage = Math.floor(Math.max(0, ownIndex) / hudPageSize);
-    }
+    rosterRows.sort((a, b) => b[3] - a[3] || a[0] - b[0]);
     const pages = Math.max(1, Math.ceil(rosterRows.length / hudPageSize));
     hudPages = pages;
     hudPage = Math.min(pages - 1, hudPage);
     const start = hudPage * hudPageSize;
-    const visibleRows = rosterRows.slice(start, start + hudPageSize);
-    const rows = teamPlay ? visibleRows : visibleRows.map(p => [p[0], p[14], p[5], p[16] || 0]);
+    const rows = rosterRows.slice(start, start + hudPageSize);
     const key = JSON.stringify([seatKey, hudPage, pages, rows]);
     if (key === hudKey)
     {
@@ -2862,6 +2855,10 @@ function display(next, firstPacket = false)
     const changed = state?.generation !== next.generation;
     const phaseChanged = state?.phase !== next.phase;
     const leftLobby = state?.phase === "Lobby" && next.phase !== "Lobby";
+    if (firstPacket || changed || (phaseChanged && next.phase === "Finished"))
+    {
+        hudPage = 0;
+    }
     if (changed)
     {
         release();
