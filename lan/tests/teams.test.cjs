@@ -73,6 +73,8 @@ test("Team previews balance the connected roster across seat gaps and restrict c
     r.send(1, {type: "settings", changes: {seats: 2, teams: 2, teamColors: [1, 2]}});
     s = r.state();
     assert.deepEqual(s.config.teamColors, [11, 9, 8]);
+    assert.deepEqual(s.lineup.map(row => row[1]), ["Bomber 1", "Bomber 3", "Bomber 4", "Bomber 5", "Bomber 6"]);
+    assert.equal(JSON.parse(r.snapshot(false)).lineup, undefined);
     assert.deepEqual(s.players.map(p => p[30]), [0, 1, 2, 0, 1]);
     assert.ok(s.match.scores.every(score => score.name === "" && score.color === s.config.teamColors[score.team]));
     r.leaveRoom(3);

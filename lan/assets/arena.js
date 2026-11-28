@@ -1472,6 +1472,34 @@ function bombersTouch(wearer, target, checkCrossing)
         && Math.abs(middleX * dy - middleY * dx) <= reach * (Math.abs(dx) + Math.abs(dy));
 }
 
+function cancelTouchingFields(game, fields)
+{
+    var sparks = {};
+    for (var i = 0; i < fields.length; i++)
+    {
+        var first = fields[i];
+        for (var j = i + 1; j < fields.length; j++)
+        {
+            var second = fields[j];
+            if (bombersTouch(first, second, first.shieldAtStart && second.shieldAtStart))
+            {
+                first.guard = 0;
+                second.guard = 0;
+                var tile = Math.round((first.y + second.y) / 2) * game.config.width + Math.round((first.x + second.x) / 2);
+                if (!sparks[tile])
+                {
+                    sparks[tile] = true;
+                    effect(game, "fieldBreak", tile);
+                }
+            }
+        }
+    }
+    return fields.filter(function (p)
+    {
+        return p.guard > game.time;
+    });
+}
+
 function spreadSkull(game)
 {
     for (var n = 0; n < game.players.length; n++)
@@ -1791,13 +1819,17 @@ function advance(game, dt)
     {
         return p.alive && p.guard > game.time;
     });
+    if (shielded.length > 1)
+    {
+        shielded = cancelTouchingFields(game, shielded);
+    }
     game.players.forEach(function (p)
     {
         if (!p.alive || p.guard > game.time || p.heartUntil > game.time)
         {
             return;
         }
-        var touchedShield = shielded.some(function (other)
+        var touchedShield = p.vest <= game.time && shielded.some(function (other)
         {
             return bombersTouch(other, p, other.shieldAtStart && !p.shieldAtStart);
         });

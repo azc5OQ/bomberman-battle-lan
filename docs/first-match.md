@@ -10,7 +10,7 @@ When **Player name** appears, enter your name and tap **Join**. That tap also en
 
 ## Plant your first bomb
 
-Look for the flashing **YOU** marker during the two-second round countdown. When it fades, move next to a breakable wall, plant a bomb, then turn a corner. The blast travels along the row and column. A solid corner gives you cover.
+Look for the flashing **YOU** marker during the two-second round countdown. In team battles, names appear above the bombers and a small gold arrow follows yours. Move next to a breakable wall, plant a bomb, then turn a corner. The blast travels along the row and column. A solid corner gives you cover.
 
 | Action | Touchscreen | Keyboard |
 | --- | --- | --- |
@@ -24,6 +24,8 @@ Look for the flashing **YOU** marker during the two-second round countdown. When
 ## Follow the score
 
 The last bomber standing wins a trophy. In team mode, surviving teammates earn one trophy for their team. A draw counts as a round and awards no trophy. The standings appear briefly, then the next round starts automatically. After the final round, the trophy ceremony leads back to setup.
+
+The bar above the arena shows 16 helmets per page. In a 64-player free-for-all, you start on the page containing your bomber. Tap the page counter to cycle through all four pages in seat order. Team matches use one helmet per team, so eight teams of eight fit on a single page.
 
 If your tab closes, reopen the same link in the same browser within 90 seconds to reclaim your seat. To test with two players on one computer, use two different browsers. Two tabs in the same browser share one seat.
 

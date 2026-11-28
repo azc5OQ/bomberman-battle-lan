@@ -2036,7 +2036,7 @@ function iconFor(item)
     canvas.width = canvas.height = 16;
     const c = canvas.getContext("2d");
     c.imageSmoothingEnabled = false;
-    c.drawImage(item === 3 ? view.kick : view.sprite, ...pickupTiles[item], 0, 0, 16, 16);
+    c.drawImage(view.pickupIcons, item * 16, 0, 16, 16, 0, 0, 16, 16);
     return canvas;
 }
 
@@ -3250,7 +3250,7 @@ async function startClient(styleReady)
     byId("stopwatch").getContext("2d").drawImage(view.sprite, 89, 150, 14, 18, 0, 0, 14, 18);
     for (const [id, item] of [["fieldIcon", 7], ["vestIcon", 6], ["detonatorIcon", 8], ["rangeIcon", 1], ["skullIcon", 9], ["heartIcon", 12], ["cloakIcon", 13]])
     {
-        byId(id).getContext("2d").drawImage(view.sprite, ...pickupTiles[item], 0, 0, 16, 16);
+        byId(id).getContext("2d").drawImage(view.pickupIcons, item * 16, 0, 16, 16, 0, 0, 16, 16);
     }
     byId("endLetters").getContext("2d").drawImage(view.sprite, 199, 115, 156, 27, 0, 0, 156, 27);
     byId("greeter").getContext("2d").drawImage(portrait(0, 96, 104), 0, 0);

@@ -863,7 +863,7 @@ function snapshot(full)
     }
     if (full)
     {
-        if (showNames)
+        if (showNames || config.teams)
         {
             out.lineup = game.players.map(function (p)
             {

@@ -1124,11 +1124,10 @@ test("Stacked hearts yield to existing protection and survive a reconnect until 
         r.pickup(g, p, tile);
     }
     g.bombs.push({i: tile, range: 1, due: 0, owner: other.id});
-    p.vest = 3;
+    p.vest = 1;
     r.advance(g, 0.125);
     assert.equal(p.hearts, 2);
     Object.assign(other, {x: p.x, y: p.y, guard: 6});
-    p.guard = 1;
     r.advance(g, 0.125);
     assert.equal(p.hearts, 2);
     assert.ok(other.alive);
@@ -1897,13 +1896,13 @@ test("Kick moves the bomb without changing its fuse, walls stop blasts, shield e
     assert.equal(p.alive, false);
 });
 
-test("A newly collected shield defeats touching bombers, including a flame vest, while two shields protect each other", () =>
+test("A field spares a vest wearer and clashes with another field without spending hearts or vests", () =>
 {
     const r = room();
     const cfg = r.settings({seats: 5, density: 0, balloons: 0, ghosts: 0, shield: 2});
     const g = r.makeArena(cfg, [0, 1, 2, 3, 4], 18);
     const [victim, wearer, secondShield, vested, bystander] = g.players;
-    const positions = [[4.25, 5], [5, 5], [5.65, 5], [5, 5.7], [5, 6]];
+    const positions = [[4.25, 5], [5, 5], [7, 5], [5, 5.7], [5, 6]];
     for (const [i, player] of g.players.entries())
     {
         [player.x, player.y] = positions[i];
@@ -1911,24 +1910,31 @@ test("A newly collected shield defeats touching bombers, including a flame vest,
     const pickupTile = r.indexOfActor(g, wearer);
     g.items[pickupTile] = 7;
     secondShield.guard = 1;
+    secondShield.hearts = 1;
+    secondShield.vest = 8;
     vested.vest = 8;
+    vested.hearts = 1;
     victim.detonator = true;
     r.plant(g, victim);
     r.advance(g, 1 / 30);
-    assert.deepEqual(Array.from(g.players, p => p.alive), [false, true, true, false, true]);
+    assert.deepEqual(Array.from(g.players, p => p.alive), [false, true, true, true, true]);
     assert.ok(wearer.guard > 2);
     assert.ok(g.bombs[0].due > g.time);
-    assert.deepEqual(Array.from(g.events.filter(e => e[1] === "death"), e => e[2]), [victim.id, vested.id]);
-    g.time = 1;
+    assert.equal(vested.hearts, 1);
+    assert.equal(vested.vest, 8);
+    secondShield.x = wearer.x;
     r.advance(g, 1 / 30);
-    assert.equal(secondShield.alive, false);
-    assert.equal(g.events.filter(e => e[1] === "death").length, 3);
-    g.time = wearer.guard;
-    g.bombs = [];
+    assert.equal(wearer.guard, 0);
+    assert.equal(secondShield.guard, 0);
+    assert.equal(secondShield.hearts, 1);
+    assert.equal(secondShield.vest, 8);
+    assert.ok(wearer.alive && secondShield.alive);
     bystander.x = wearer.x;
     bystander.y = wearer.y;
     r.advance(g, 1 / 30);
-    assert.ok(wearer.alive && bystander.alive);
+    assert.ok(bystander.alive);
+    assert.deepEqual(Array.from(g.events.filter(e => e[1] === "death"), e => e[2]), [victim.id]);
+    assert.deepEqual(Array.from(g.events.filter(e => e[1] === "fieldBreak"), e => e[2]), [pickupTile]);
 });
 
 test("Two fast bombers can brush past a shield between host ticks", () =>

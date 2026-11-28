@@ -1,12 +1,23 @@
 # Bomberman LAN
 
-![Android host app showing the HTTP link players open over Wi-Fi.](docs/images/host.png)
-
 A local multiplayer Bomberman game with the pixel graphics of **Dyna Blaster for DOS**. One Android phone or computer hosts the match. Up to 64 players join from their own phones or computers on the same Wi-Fi or phone hotspot.
 
-Play free-for-all or in teams. Blast through bricks, collect power-ups, and be the last bomber or team standing. Each round is worth one trophy.
+## Setup
 
-## Match settings
+### Host and join
+
+| Host device | Start the room |
+| --- | --- |
+| Android | [Build the APK](lan/README.md#build-the-apk), install `android.apk`, then open **Bomberman LAN** and tap **Copy join link**. |
+| Windows | Double-click `host.bat`. |
+| macOS | Double-click `host.command`. |
+| Linux | Run `bash host.sh` in the project folder. |
+
+On a computer, share the **Join on Wi-Fi** link and keep the host window open. Everyone opens the link in a browser, waits for the game to load, enters a name, and taps **Join**. Friends follow setup automatically or spectate if the round is underway.
+
+![Android host app showing the HTTP link players open over Wi-Fi.](docs/images/host.png)
+
+### Match settings
 
 The first player to join selects **Open setup** to configure the match.
 
@@ -20,16 +31,25 @@ The first player to join selects **Open setup** to configure the match.
 
 [Set up a four-player team match](docs/match-setup.md)
 
-## Host and play
+[Host on Android](docs/android-host.md) · [Host on a computer](docs/desktop-host.md) · [Play your first round](docs/first-match.md)
 
-| Host device | Start the room |
-| --- | --- |
-| Android | [Build the APK](lan/README.md#build-the-apk), install `android.apk`, then open **Bomberman LAN** and tap **Copy join link**. |
-| Windows | Double-click `host.bat`. |
-| macOS | Double-click `host.command`. |
-| Linux | Run `bash host.sh` in the project folder. |
+[Build instructions and settings](lan/README.md)
 
-On a computer, share the **Join on Wi-Fi** link and keep the host window open. Everyone opens the link in a browser, enters a name, and taps **Join**. Friends follow setup automatically or spectate if the round is underway.
+### Setup screens
+
+![Browser join screen.](docs/images/join.png)
+
+![Team color selection.](docs/images/teams.png)
+
+![Arena selection.](docs/images/arena.png)
+
+![Monsters setup screen with a count for each monster and the movement settings open.](docs/images/monster-settings.png)
+
+![Power-ups setup screen showing enabled items and the Drop settings menu.](docs/images/power-up-settings.png)
+
+## Controls
+
+Play free-for-all or in teams. Blast through bricks, collect power-ups, and be the last bomber or team standing. Each round is worth one trophy.
 
 | Controls | Move | Plant a bomb | Detonate |
 | --- | --- | --- | --- |
@@ -37,8 +57,6 @@ On a computer, share the **Join on Wi-Fi** link and keep the host window open. E
 | Keyboard | Arrow keys or WASD | Space | X or Enter |
 
 Manual detonation requires the **Detonator** power-up.
-
-[Host on Android](docs/android-host.md) · [Host on a computer](docs/desktop-host.md) · [Play your first round](docs/first-match.md)
 
 ## Music and sound
 
@@ -50,7 +68,7 @@ Explosions and pickups use the DOS Sound Blaster effects. Distant blasts are qui
 
 The host serves the game over HTTP. Each browser opens a WebSocket connection to `/room` on the same port. Movement, bomb placement, and detonation use compact binary messages when supported. The host runs the match at 30 ticks per second and sends game-state updates up to 15 times per second.
 
-## Screenshots
+## Gameplay
 
 **8 players · Classic**
 
@@ -66,13 +84,13 @@ The host serves the game over HTTP. Each browser opens a WebSocket connection to
 
 ### Team mode
 
-The admin picks each team's suit color. Trophies are shared by the team.
+Teammates share a suit color and trophies. Names appear above visible bombers. A small gold arrow marks yours.
 
 ![Two pink bombers against two cyan bombers.](docs/images/team-round.png)
 
-**64-player team match**
+### Touch controls
 
-![Animated team battle with the arena closing in.](docs/images/team-battle.webp)
+![Touch controls during a match.](docs/images/first-round.png)
 
 ### Game over
 
@@ -80,20 +98,6 @@ The admin picks each team's suit color. Trophies are shared by the team.
 
 [![Trophy ceremony.](docs/images/match-podium.png)](docs/images/match-podium.png)
 
-### Browser join screen
+### 64-player team match
 
-![Browser join screen.](docs/images/join.png)
-
-### Touch controls and setup screens
-
-![Touch controls during a match.](docs/images/first-round.png)
-
-![Team color selection.](docs/images/teams.png)
-
-![Arena selection.](docs/images/arena.png)
-
-![Monsters setup screen with a count for each monster and the movement settings open.](docs/images/monster-settings.png)
-
-![Power-ups setup screen showing enabled items and the Drop settings menu.](docs/images/power-up-settings.png)
-
-[Build instructions and settings](lan/README.md)
+![Animated team battle with the arena closing in.](docs/images/team-battle.webp)

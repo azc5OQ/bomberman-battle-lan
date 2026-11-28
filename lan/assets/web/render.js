@@ -317,6 +317,7 @@ class ArenaView
             fetch("sprites.json").then(response => response.json()), import("./rules.js")]).then(values =>
         {
             this.atlas = values[3];
+            this.pickupIcons = this.makePickupIcons();
             this.vestSprites = document.createElement("canvas");
             this.vestSprites.width = 12 * 24;
             this.vestSprites.height = this.players.height;
@@ -353,7 +354,7 @@ class ArenaView
             this.nextRemoteRoute = 0;
             this.local = new LocalMotion();
             this.strides = new WalkCycle();
-            this.lastLocal = null;
+            this.nameTags = new Map();
             this.bombSequence = 0;
             this.pendingBombs = [];
         }
@@ -382,6 +383,7 @@ class ArenaView
             this.monsterDefeatSeconds = next.monsterDefeatSeconds || 0.66;
             this.playerDeathFrameSeconds = (next.playerDeathSeconds || 4) / 8;
             this.config = next.config;
+            this.teamNames = this.config.teams ? new Map(next.lineup || []) : null;
             if (!this.board || this.floorCells !== next.cells)
             {
                 this.board = {config: next.config, cells: Array.from(next.cells, Number)};
@@ -394,6 +396,7 @@ class ArenaView
             this.cacheGround(next.cells);
         }
         this.flameCells = Object.keys(next.fire);
+        this.fieldBreaks = next.events.filter(event => event[1] === "fieldBreak" && effectTime - event[3] < 0.35);
         this.remoteGame = {...this.board, time: next.time, players: [], monsters: [], bombs: next.bombs.map(i => ({i}))};
         this.remoteBombs = new Set(next.bombs);
         this.poweredBombs = next.poweredBombs?.length ? new Set(next.poweredBombs) : null;
@@ -906,6 +909,33 @@ class ArenaView
         this.ctx.drawImage(this.sprite, rect[0], rect[1], rect[2], rect[3], x, y, w, h);
     }
 
+    makePickupIcons()
+    {
+        const sheet = document.createElement("canvas");
+        sheet.width = 16 * pickupTiles.length;
+        sheet.height = 16;
+        const ink = sheet.getContext("2d");
+        ink.imageSmoothingEnabled = false;
+        ink.fillStyle = "#0000ff";
+        ink.fillRect(0, 0, sheet.width, 16);
+        for (const [item, rect] of pickupTiles.entries())
+        {
+            const x = item * 16;
+            let inset = 1;
+            if (item === 7)
+            {
+                ink.fillStyle = "#00b3f3";
+                ink.fillRect(x + 1, 1, 14, 14);
+                ink.fillStyle = "#133383";
+                ink.fillRect(x + 2, 2, 12, 12);
+                inset = 2;
+            }
+            ink.drawImage(item === 3 ? this.kick : this.sprite, ...rect,
+                x + inset, inset, 16 - 2 * inset, 16 - 2 * inset);
+        }
+        return sheet;
+    }
+
     cachePickups(items)
     {
         const {width, itemSize} = this.config;
@@ -950,13 +980,7 @@ class ArenaView
         {
             ctx.fillStyle = border;
             ctx.fillRect(x, y, size, size);
-            if (item === 7)
-            {
-                ctx.fillStyle = "#133383";
-                ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
-            }
-            const rect = pickupTiles[item];
-            ctx.drawImage(item === 3 ? this.kick : this.sprite, rect[0], rect[1], rect[2], rect[3],
+            ctx.drawImage(this.pickupIcons, item * 16 + 1, 1, 14, 14,
                 x + 1, y + 1, size - 2, size - 2);
         }
     }
@@ -1072,6 +1096,122 @@ class ArenaView
         this.drawTile(rect, x + Math.floor((16 - rect[2]) / 2), y - 3, rect[2], rect[3]);
     }
 
+    nameTag(name)
+    {
+        let tag = this.nameTags.get(name);
+        if (!tag)
+        {
+            tag = document.createElement("canvas");
+            const ink = tag.getContext("2d");
+            const font = "600 24px system-ui, sans-serif";
+            ink.font = font;
+            tag.width = Math.ceil(ink.measureText(name).width) + 6;
+            tag.height = 30;
+            ink.font = font;
+            ink.lineJoin = "round";
+            ink.lineWidth = 4;
+            ink.strokeStyle = "#15151c";
+            ink.strokeText(name, 3, 22);
+            ink.fillStyle = "#fff";
+            ink.fillText(name, 3, 22);
+            this.nameTags.set(name, tag);
+        }
+        return tag;
+    }
+
+    drawTeamLabels(figures, me, time)
+    {
+        const boardWidth = this.config.width * 16;
+        const unit = boardWidth / (this.displayWidth || boardWidth);
+        const ctx = this.ctx;
+        let local;
+        const paint = (figure, mine) =>
+        {
+            const center = figure.x + 8;
+            const helmet = figure.y - 9;
+            const name = this.teamNames?.get(figure.actor[0]);
+            if (name)
+            {
+                const tag = this.nameTag(name);
+                const w = tag.width * unit / 2;
+                const h = tag.height * unit / 2;
+                let left = center - w / 2;
+                const top = helmet - (mine ? 8 : 1) * unit - h;
+                if (mine && top < -3 * unit)
+                {
+                    left = center < boardWidth / 2 ? center + 5 * unit : center - 5 * unit - w;
+                }
+                ctx.drawImage(tag, Math.max(0, Math.min(boardWidth - w, left)), Math.max(0, top), w, h);
+            }
+            if (mine)
+            {
+                const top = Math.max(0, helmet - 7 * unit);
+                const left = center - 5.5 * unit;
+                ctx.fillStyle = "#202018";
+                ctx.fillRect(left, top, 11 * unit, unit);
+                for (let row = 0; row < 5; row++)
+                {
+                    const x = left + row * unit;
+                    const y = top + (row + 1) * unit;
+                    ctx.fillStyle = "#202018";
+                    ctx.fillRect(x, y, (11 - 2 * row) * unit, unit);
+                    ctx.fillStyle = "#ffda4a";
+                    ctx.fillRect(x + unit, y, (9 - 2 * row) * unit, unit);
+                }
+                ctx.fillStyle = "#202018";
+                ctx.fillRect(center - 0.5 * unit, top + 6 * unit, unit, unit);
+            }
+        };
+        ctx.imageSmoothingEnabled = true;
+        for (const figure of figures)
+        {
+            if (!figure.isPlayer || !figure.actor[5])
+            {
+                continue;
+            }
+            if (figure.actor[0] === me)
+            {
+                local = figure;
+            }
+            else if (!(figure.actor[29] > time))
+            {
+                paint(figure, false);
+            }
+        }
+        if (local)
+        {
+            paint(local, true);
+        }
+        ctx.imageSmoothingEnabled = false;
+    }
+
+    drawFieldBreaks(time)
+    {
+        const ctx = this.ctx;
+        for (const event of this.fieldBreaks)
+        {
+            const age = (time - event[3]) / 0.35;
+            if (age < 0 || age >= 1)
+            {
+                continue;
+            }
+            const [x, y] = this.position(event[2]);
+            const radius = 3 + age * 13;
+            ctx.globalAlpha = 1 - age * age;
+            for (let ray = 0; ray < 8; ray++)
+            {
+                const angle = ray * Math.PI / 4;
+                const dx = Math.cos(angle);
+                const dy = Math.sin(angle);
+                ctx.fillStyle = "#00cedb";
+                ctx.fillRect(x + 7 + Math.round(dx * radius), y + 3 + Math.round(dy * radius), 3, 3);
+                ctx.fillStyle = "#f3ffff";
+                ctx.fillRect(x + 8 + Math.round(dx * (radius + 2)), y + 4 + Math.round(dy * (radius + 2)), 1, 1);
+            }
+            ctx.globalAlpha = 1;
+        }
+    }
+
     draw(now, me)
     {
         const s = this.state;
@@ -1144,9 +1284,8 @@ class ArenaView
             const left = Math.max(0, 1 - age / 0.4);
             if (left > 0)
             {
-                const [sx, sy, sw, sh] = pickupTiles[item];
-                const source = item === 3 ? this.kick : this.sprite;
-                ctx.drawImage(source, sx, sy, sw, Math.ceil(sh * left), x, y, size, Math.ceil(size * left));
+                ctx.drawImage(this.pickupIcons, item * 16, 0, 16, Math.ceil(16 * left),
+                    x, y, size, Math.ceil(size * left));
             }
             const frame = Math.min(6, Math.floor(age * 7 / 0.65));
             this.drawTile([frame * 32, 367, 32, 29], x - 1, y - 2, size + 2, size + 2);
@@ -1210,10 +1349,6 @@ class ArenaView
             const moving = predicted?.moving ?? pose?.walking ?? actor[4];
             const frame = this.strides.frame(id, moving, now);
             const walk = (face - 1) * 3 + frame;
-            if (id === me)
-            {
-                this.lastLocal = {x, y, walk};
-            }
             if (actor[29] > time)
             {
                 if (id === me)
@@ -1264,5 +1399,13 @@ class ArenaView
             }
         }
         this.drawClosingWalls(time);
+        if (this.fieldBreaks.length)
+        {
+            this.drawFieldBreaks(time);
+        }
+        if (this.config.teams && s.phase === "Playing")
+        {
+            this.drawTeamLabels(figures, me, time);
+        }
     }
 }
