@@ -1,6 +1,6 @@
 # Bomberman LAN
 
-New to the game? The [illustrated first-match guide](../README.md) shows how to join a friend, choose your suit and escape your first blast. You can also [save the guide as a PDF](../docs/first-match.pdf).
+See the [main README](../README.md) for a quick start, controls, and screenshots.
 
 Install `android.apk` on the Android phone that will host the match. Open **Bomberman LAN** and tap **Copy join link**. Friends on the same Wi-Fi or phone hotspot can open the full link in their browsers. Share the link exactly as shown. It includes `http://` and shows the port number whenever the room uses a port other than 80. **Play on this phone** opens the same join screen. While a browser is connected, the host keeps the phone's CPU awake so you can turn off its screen. The last browser disconnecting or **Stop hosting** releases the wake lock.
 
@@ -30,7 +30,7 @@ On a phone, drag the left joystick to move and tap the bomb button on the right.
 
 When you collect a power-up, the chime plays on your device. The chime and explosion come from the 1992 PC game’s Sound Blaster samples. Everyone hears explosions. A blast beside your bomber plays at full volume. Six tiles away it plays at half volume, and across a large arena it falls to 18%. Spectators hear the whole arena at full volume. [Play the PC original](https://www.oldgame.cz/en/dyna-blaster)
 
-The soundtrack ships inside the APK. When you join, your browser loads the selected song during setup. Opening a setup screen plays a two-note cue. Changing an option plays a shorter click. **Sound** in the match menu controls audio on your own device.
+The soundtrack ships inside the APK. When you open the room link, a progress bar tracks the game resources, including music and sound effects. The name field and **Join** appear when loading finishes. Tapping **Join** enables audio. Opening a setup screen plays a two-note cue. Changing an option plays a shorter click. **Sound** in the match menu controls audio on your own device.
 
 When the round number appears, you hear the PC stage-start jingle. Your device schedules the music for the end of the two-second countdown and plays it locally, even if Wi-Fi drops for a moment. Joining a round in progress starts the song partway through. Everyone watching a multiplayer round hears the original Sound Blaster effect when a bomber is eliminated. A win plays the PC victory music and its three short accents. A draw has its own jingle. A solo round has separate sounds for clearing the arena and losing your last bomber.
 

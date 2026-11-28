@@ -12,6 +12,7 @@ node_modules/
 /android-sdk/
 /androidsdk/
 /Bomberman-LAN-source.zip
+/docs/first-match.pdf
 
 # Signing keys and local configuration
 local.properties

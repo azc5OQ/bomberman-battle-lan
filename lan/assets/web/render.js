@@ -314,7 +314,7 @@ class ArenaView
         this.players.src = "players.png";
         this.kick.src = "kick.png";
         this.ready = Promise.all([this.sprite.decode(), this.players.decode(), this.kick.decode(),
-            fetch("sprites.json").then(response => response.json()), import("./rules.js").catch(() => undefined)]).then(values =>
+            fetch("sprites.json").then(response => response.json()), import("./rules.js")]).then(values =>
         {
             this.atlas = values[3];
             this.vestSprites = document.createElement("canvas");

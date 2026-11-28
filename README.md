@@ -1,8 +1,24 @@
 # Bomberman LAN
 
+![Android host app showing the HTTP link players open over Wi-Fi.](docs/images/host.png)
+
 A local multiplayer Bomberman game with the pixel graphics of **Dyna Blaster for DOS**. One Android phone or computer hosts the match. Up to 64 players join from their own phones or computers on the same Wi-Fi or phone hotspot.
 
 Play free-for-all or in teams. Blast through bricks, collect power-ups, and be the last bomber or team standing. Each round is worth one trophy.
+
+## Match settings
+
+The first player to join selects **Open setup** to configure the match.
+
+| Screen | Options |
+| --- | --- |
+| Players | Player slots, free-for-all or teams, number of teams, and suit colors |
+| Arena | Nine arenas, map width and height, block layout, and block density |
+| Match rules | Number of rounds, bomber speed, bomb fuse, starting bomb count, flame range, music, and an optional timer that closes the arena from the edges |
+| Monsters | Which monsters appear, how many of each, and movement pace |
+| Power-ups | Which items appear, how often each drops, pickup size, and shield and cloak duration |
+
+[Set up a four-player team match](docs/match-setup.md)
 
 ## Host and play
 
@@ -22,21 +38,7 @@ On a computer, share the **Join on Wi-Fi** link and keep the host window open. E
 
 Manual detonation requires the **Detonator** power-up.
 
-## Match settings
-
-The first player to join selects **Open setup** to configure the match.
-
-| Screen | Options |
-| --- | --- |
-| Players | Player slots, free-for-all or teams, number of teams, and suit colors |
-| Arena | Nine arenas, map width and height, block layout, and block density |
-| Match rules | Number of rounds, bomber speed, bomb fuse, starting bomb count, flame range, music, and an optional timer that closes the arena from the edges |
-| Monsters | Which monsters appear, how many of each, and movement pace |
-| Power-ups | Which items appear, how often each drops, pickup size, and shield and cloak duration |
-
-![Monsters setup screen with a count for each monster and the movement settings open.](docs/images/monster-settings.png)
-
-![Power-ups setup screen showing enabled items and the Drop settings menu.](docs/images/power-up-settings.png)
+[Host on Android](docs/android-host.md) · [Host on a computer](docs/desktop-host.md) · [Play your first round](docs/first-match.md)
 
 ## Music and sound
 
@@ -78,13 +80,11 @@ The admin picks each team's suit color. Trophies are shared by the team.
 
 [![Trophy ceremony.](docs/images/match-podium.png)](docs/images/match-podium.png)
 
-### Android host and browser join screen
-
-![Android host app with the Wi-Fi join link.](docs/images/host.png)
+### Browser join screen
 
 ![Browser join screen.](docs/images/join.png)
 
-### Touch controls, team colors, and arena setup
+### Touch controls and setup screens
 
 ![Touch controls during a match.](docs/images/first-round.png)
 
@@ -92,4 +92,8 @@ The admin picks each team's suit color. Trophies are shared by the team.
 
 ![Arena selection.](docs/images/arena.png)
 
-[Player guide (PDF)](docs/first-match.pdf) · [Build instructions and settings](lan/README.md)
+![Monsters setup screen with a count for each monster and the movement settings open.](docs/images/monster-settings.png)
+
+![Power-ups setup screen showing enabled items and the Drop settings menu.](docs/images/power-up-settings.png)
+
+[Build instructions and settings](lan/README.md)

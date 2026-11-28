@@ -45,6 +45,7 @@ let lastPickupCount = 0;
 const previousDeaths = new Uint8Array(64);
 let myColor = 0;
 let context;
+const audioFiles = new Map();
 const blastEffect = {file: "blast.wav"};
 const pickupEffect = {file: "pickup.wav"};
 const deathEffect = {file: "out.wav", volume: 0.8};
@@ -116,18 +117,26 @@ function unlockAudio()
     }
 }
 
+async function fetchAudioBytes(file, signal)
+{
+    const response = await fetch(file + "?audio=1", {signal, cache: "force-cache"});
+    if (!response.ok)
+    {
+        throw new Error("Could not load " + file);
+    }
+    return response.arrayBuffer();
+}
+
 async function loadSample(audio, file, signal)
 {
     try
     {
-        const response = await fetch(file + "?audio=1", {signal, cache: "force-cache"});
-        if (response.ok)
+        // Decoding consumes its input. Keep the packed track for the next round.
+        const packed = audioFiles.get(file);
+        const bytes = packed ? packed.slice(0) : await fetchAudioBytes(file, signal);
+        if (!signal?.aborted)
         {
-            const bytes = await response.arrayBuffer();
-            if (!signal?.aborted)
-            {
-                return await audio.decodeAudioData(bytes);
-            }
+            return await audio.decodeAudioData(bytes);
         }
     }
     catch
@@ -3205,8 +3214,36 @@ function connect()
     current.onclose = () => reconnect(900);
 }
 
-view.ready.then(() =>
+async function preloadRoom(styleReady)
 {
+    const tracks = [blastEffect, pickupEffect, deathEffect, victoryAccent, opening,
+        ...Object.values(roundEndings), ...musicTracks.filter(Boolean)];
+    const banner = new Image();
+    banner.src = "banner.png";
+    const artwork = [view.ready, banner.decode(),
+        styleReady.then(() => document.fonts.load('16px "Arena Pixels"'))];
+    const progress = byId("loadingProgress");
+    progress.max = artwork.length + tracks.length;
+    progress.value = 0;
+
+    const pending = tracks.values();
+    async function loadSounds()
+    {
+        for (const track of pending)
+        {
+            audioFiles.set(track.file, await fetchAudioBytes(track.file));
+            progress.value++;
+        }
+    }
+
+    // Limit simultaneous downloads when several phones join the same host.
+    await Promise.all([...artwork.map(ready => ready.then(() => progress.value++)),
+        loadSounds(), loadSounds(), loadSounds()]);
+}
+
+async function startClient(styleReady)
+{
+    await preloadRoom(styleReady);
     fitMenuPages(byId("setupBody"));
     fitMenuPages(byId("gameChoices"));
     byId("mastBomber").getContext("2d").drawImage(portrait(0), 0, 0);
@@ -3227,7 +3264,6 @@ view.ready.then(() =>
     }
     input.oninput = validateName;
     validateName();
-    byId("loadStatus").textContent = "";
     byId("joinForm").onsubmit = e =>
     {
         e.preventDefault();
@@ -3239,6 +3275,9 @@ view.ready.then(() =>
         byId("loadStatus").textContent = "Connecting...";
         connect();
     };
+    byId("loading").hidden = true;
+    byId("mast").hidden = false;
+    byId("welcome").hidden = false;
     if (input.value.trim() && Date.now() - Number(localStorage.getItem("arenaLastSeen")) < 90000)
     {
         playerName = input.value.trim();
@@ -3246,10 +3285,6 @@ view.ready.then(() =>
         byId("loadStatus").textContent = "Connecting...";
         connect();
     }
-}).catch(error =>
-{
-    byId("loadStatus").textContent = "Could not load game artwork. Reload to try again.";
-    console.error(error);
-});
+}
 
 
